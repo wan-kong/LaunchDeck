@@ -1,59 +1,75 @@
 # LaunchDeck
 
-使用 Go + [MyGO Native UI](https://mygo.egoist.dev/docs/ui) 构建的 macOS launchd 管理客户端。界面由 MyGO 直接绘制，原生菜单栏、文件选择器、保存对话框和确认 sheet 使用系统 API，不依赖 WebView 或前端工具链。
+使用 **Swift 6 + SwiftUI + AppKit** 构建的 macOS launchd 管理客户端。采用系统侧栏、可排序表格、工具栏、可收起的检查器、分组表单和设置窗口，跟随 macOS 的字体、强调色与浅色/深色外观。
 
-## 开发与运行
+当前实现位于 `feat/swiftui-native` 分支。原 Go + MyGO 原型保留在 `main`，Swift 版本没有 Go、WebView 或第三方运行时依赖。
 
-需要 macOS、Go 1.27.3 或更新版本。MyGO 固定为 v0.11.1。
+## 环境与运行
+
+需要 macOS 14 或更新版本，以及支持 Swift 6.2 的 Xcode/Command Line Tools。在 Xcode 中打开 `Package.swift`，选择 LaunchDeck scheme 即可运行。
 
 ```sh
-go mod download
 make dev
 ```
 
-也可以使用 `go run .` 直接启动。`make dev` 会生成开发用 .app，并在 Go 文件修改后重新构建。
-
-## 检查与打包
+## CLI 检查与打包
 
 ```sh
-make check         # gofmt、go vet、MyGO 生命周期检查、带 race 检查的 Go 测试
-go run . --check   # 只读扫描本机，输出任务数与读取警告，不打开窗口
-make build         # 生成 build/darwin-arm64/LaunchDeck.app 与 DMG
+make check
+make build
 ```
 
-验证全部通过 CLI 执行，不使用浏览器自动化。测试的任务写入只发生在临时目录，launchctl 写操作使用替身校验参数，不操作已有服务。`--check` 会真实读取本机的 plist 和 launchctl 状态，只输出汇总，不输出环境变量与命令内容。
+`make check` 包含 Swift 格式 lint、将警告视为错误的构建、Swift Testing 并行测试，以及真实系统的只读检查。不使用 Playwright 或其他浏览器自动化。
 
-## 已实现
+```sh
+swift run LaunchDeck --check
+build/swift/LaunchDeck.app/Contents/MacOS/LaunchDeck --check
+```
 
-- 按来源查看用户、共享及 macOS 系统任务。
-- 按标识、执行命令和路径搜索，筛选运行中、未运行、已禁用任务。
-- 读取真实 PID、加载状态和 launchctl 的禁用覆盖设置。
-- 用户 LaunchAgent 的加载、卸载、启动、停止、重启、启用与禁用。
-- 创建或导入 XML、二进制 plist，以 XML 代码编辑器查看和编辑配置；保留未知字段。
-- 保存时备份为原路径加 `.launchdeck-backup`，并检测编辑期间的外部配置变更。
-- 导出配置、在 Finder 中定位文件。
-- 查看标准输出、标准错误的最后 64 KiB，读取完整任务的 `launchctl print` 诊断。
-- 原生菜单和快捷键：⌘N 新建、⌘O 导入、⌘R 刷新、⌘E 编辑、⌘⇧R 定位，编辑窗口支持 ⌘S 保存。
-- 跟随系统浅色/深色主题，列表支持键盘选择，窗口大小由系统保存。
+只读检查输出任务总数、运行数、配置错误数和读取警告，不打开窗口、不执行服务写操作，也不打印任务参数或环境变量。已有损坏的 plist、失效的符号链接会计入配置错误；运行域无法读取时会单独警告。
 
-## 操作语义
+`make build` 生成适用于本机 Apple Silicon 的应用：
 
-新建或导入只写入 `~/Library/LaunchAgents`，不会自动加载或执行。新建模板使用 `/usr/bin/say`，可将 `ProgramArguments` 改成实际程序和参数，每个参数独立放在数组中，不经过 shell。
+- `build/swift/LaunchDeck.app`
+- `build/swift/LaunchDeck-0.2.0-arm64.dmg`
 
-**加载**将配置注册到当前用户的 GUI 域；**启动**运行已加载的任务；**重启**终止当前进程并再次运行；**停止**发送 SIGTERM，KeepAlive 或其他触发条件可能使它再次运行。要移出当前域，使用**卸载**。**禁用**影响后续加载，不会停止当前进程。
+应用包使用本地 ad hoc 签名，适合本机运行；尚未进行 Developer ID 签名及 Apple 公证。
 
-配置保存不会改变已加载服务，需卸载后重新加载才能使用新配置。停止、重启、卸载、禁用有系统确认对话框。
+## 功能
 
-当前版本仅允许管理当前用户目录内的 LaunchAgents。`/Library` 和 `/System/Library` 下的任务只读，未实现提权 helper、系统任务编辑、删除任务、自动刷新及开机启动。列表基于 plist 文件，不包含没有对应 plist 的动态注册服务。日志只读取配置的文件路径，不包含统一日志数据库。
+- 用户、共享及系统任务分组，显示真实任务数量。
+- 搜索任务标识、执行命令和路径；按运行状态过滤；按表头排序。
+- 读取真实 PID、加载状态及 launchctl 的禁用覆盖设置；读取失败时显示“状态未知”，禁用写操作。
+- 用户 LaunchAgent 的加载、卸载、启动、停止、重启、启用与禁用；中断性操作显示确认。
+- 新建任务、导入 XML 或二进制 plist、原生文本编辑、格式与必填字段校验、导出。
+- 保存前备份为 `<原路径>.launchdeck-backup`，保留未知 plist 字段；检测并拒绝覆盖外部修改。
+- 查看标准输出或标准错误的最后 64 KiB，读取任务的 `launchctl print` 诊断。
+- Finder 定位、原生打开/保存对话框、系统撤销、复制粘贴、查找。
+- 默认每 10 秒静默刷新，在设置中可关闭或调整；保留搜索、筛选与当前选择。
 
-## 项目结构
+快捷键：⌘N 新建、⌘O 导入、⌘R 刷新、⌘E 编辑、⌘⇧R 在 Finder 中显示、⌥⌘I 切换检查器、⌘, 设置。在配置编辑器中可用 ⌘S 保存，Esc 取消；放弃未保存修改前会确认。
+
+## 任务操作语义
+
+创建和导入只写入 `~/Library/LaunchAgents`，**不会自动加载或执行**。模板中的 `ProgramArguments` 可替换为实际程序和参数，每个参数独立占一项，应用不会经过 shell 执行它们。launchd 不会展开 `~`，目录及日志路径需使用绝对路径。
+
+加载将任务注册到当前用户的 GUI 域，启动运行已加载任务。停止发送 SIGTERM，KeepAlive 或其他触发条件可能使进程再次运行；卸载则将任务移出当前域并保留配置。禁用只影响后续加载，不会停止当前进程。
+
+保存配置不会改变已加载服务，需要卸载并重新加载才能生效。备份保存的是上次修改前的原始文件，包括二进制 plist。
+
+## 范围
+
+当前只管理用户 LaunchAgents，系统和共享任务只读，并在服务层再次校验文件路径与权限。符号链接任务不可写。未实现提权 helper、系统任务编辑、删除任务、统一日志数据库或没有对应 plist 的动态服务。
+
+测试仅向临时目录写文件；服务操作由命令替身验证，不会启动、停止或修改本机现有服务。界面采用系统组件，CLI 通过不代表完成了 GUI 交互验收。
+
+## 结构
 
 ```text
-main.go                   应用入口与只读检查
-app.go                    界面状态、后台工作、原生菜单和对话框
-view.go                   来源侧栏、任务列表、详情与状态栏
-editor.go                 独立配置编辑窗口、备份保存
-internal/launchd/          plist、launchctl、作用域和日志读取
-mygo.json                 应用打包配置
-resources/                应用图标
+Package.swift                 Swift Package，可直接由 Xcode 打开
+Sources/LaunchDeck/           SwiftUI 界面、状态模型及 AppKit 文本编辑器
+Sources/LaunchDeckCore/       launchctl、plist、文件与日志管理 actor
+Tests/LaunchDeckCoreTests/    服务、配置和路径边界测试
+resources/                   应用图标、Info.plist
+scripts/build.sh             编译、应用包、签名及 DMG 打包
 ```

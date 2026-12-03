@@ -1,10 +1,12 @@
-.PHONY: dev check build
+.PHONY: dev check build format
 dev:
-	go tool mygo dev
+	swift run LaunchDeck
 check:
-	@test -z "$$(gofmt -l .)" || (gofmt -l .; exit 1)
-	go vet ./...
-	go tool mygo vet
-	go test -race ./...
+	swift format lint --strict --recursive Package.swift Sources Tests
+	swift build -Xswiftc -warnings-as-errors
+	swift test --parallel
+	swift run --skip-build LaunchDeck --check
 build:
-	go tool mygo build
+	bash scripts/build.sh
+format:
+	swift format format --in-place --recursive Package.swift Sources Tests
