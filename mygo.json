@@ -1,0 +1,6 @@
+{
+  "name": "LaunchDeck",
+  "identifier": "dev.launchdeck.app",
+  "version": "0.1.0",
+  "out": "build"
+}
