@@ -5,6 +5,7 @@ struct ContentView: View {
     @Bindable var model: AppModel
     @AppStorage("automaticallyRefresh") private var automaticallyRefresh = true
     @AppStorage("refreshInterval") private var refreshInterval = 10
+    @Namespace private var sidebarNamespace
 
     var body: some View {
         NavigationSplitView {
@@ -64,31 +65,74 @@ struct ContentView: View {
     }
 
     private var sidebar: some View {
-        List(selection: $model.scope) {
-            Section("资料库") {
-                sourceRow("全部任务", symbol: "square.stack.3d.up", id: "all")
-                sourceRow("用户任务", symbol: "person.crop.circle", id: "user")
+        GlassEffectContainer(spacing: 4) {
+            List {
+                Section("资料库") {
+                    sourceRow("全部任务", symbol: "square.stack.3d.up", id: "all")
+                    sourceRow("用户任务", symbol: "person.crop.circle", id: "user")
+                }
+                Section("共享") {
+                    sourceRow("代理", symbol: "person.2", id: "agents")
+                    sourceRow("守护进程", symbol: "gearshape.2", id: "daemons")
+                }
+                Section("macOS") {
+                    sourceRow("系统代理", symbol: "apple.logo", id: "apple-agents")
+                    sourceRow("系统守护进程", symbol: "desktopcomputer", id: "apple-daemons")
+                }
             }
-            Section("共享") {
-                sourceRow("代理", symbol: "person.2", id: "agents")
-                sourceRow("守护进程", symbol: "gearshape.2", id: "daemons")
-            }
-            Section("macOS") {
-                sourceRow("系统代理", symbol: "apple.logo", id: "apple-agents")
-                sourceRow("系统守护进程", symbol: "desktopcomputer", id: "apple-daemons")
-            }
+            .listStyle(.sidebar)
         }
-        .listStyle(.sidebar)
         .navigationTitle("LaunchDeck")
         .safeAreaInset(edge: .bottom) {
             Label("系统与共享任务只读", systemImage: "lock")
-                .font(.caption).foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading).padding()
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .glassEffect(.regular, in: .capsule)
+                .padding(.horizontal, 12)
+                .padding(.bottom, 10)
         }
     }
 
     private func sourceRow(_ title: String, symbol: String, id: String) -> some View {
-        Label(title, systemImage: symbol).badge(model.count(id)).tag(id)
+        let selected = model.scope == id
+        return Button {
+            withAnimation(.snappy(duration: 0.22)) {
+                model.scope = id
+            }
+        } label: {
+            HStack(spacing: 8) {
+                Label(title, systemImage: symbol)
+                    .font(.body.weight(selected ? .semibold : .regular))
+                    .foregroundStyle(selected ? .primary : .secondary)
+                Spacer(minLength: 4)
+                Text("\(model.count(id))")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(selected ? .primary : .secondary)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 2)
+                    .glassEffect(.regular, in: .capsule)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .background {
+            if selected {
+                Capsule()
+                    .fill(Color.accentColor.opacity(0.14))
+                    .glassEffect(.regular.tint(.accentColor.opacity(0.22)).interactive(), in: .capsule)
+                    .glassEffectID("sidebar-selection", in: sidebarNamespace)
+                    .matchedGeometryEffect(id: "sidebar-selection", in: sidebarNamespace)
+            }
+        }
+        .listRowInsets(EdgeInsets(top: 2, leading: 6, bottom: 2, trailing: 6))
+        .listRowBackground(Color.clear)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private var workspace: some View {

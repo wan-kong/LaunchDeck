@@ -79,9 +79,16 @@ struct JobInspector: View {
             }
             Section("配置文件") {
                 Text(job.url.path).font(.callout).textSelection(.enabled)
-                Button("在 Finder 中显示", systemImage: "folder") { model.reveal(job) }
-                if job.writable {
-                    Button("编辑配置…", systemImage: "square.and.pencil") { model.edit(job) }
+                GlassEffectContainer(spacing: 8) {
+                    HStack(spacing: 8) {
+                        Button("在 Finder 中显示", systemImage: "folder") { model.reveal(job) }
+                            .buttonStyle(.glass)
+                        if job.writable {
+                            Button("编辑配置…", systemImage: "square.and.pencil") { model.edit(job) }
+                                .buttonStyle(.glassProminent)
+                        }
+                    }
+                    .controlSize(.small)
                 }
             }
             if !job.standardOutPath.isEmpty || !job.standardErrorPath.isEmpty {
@@ -108,12 +115,16 @@ struct JobInspector: View {
     private var configuration: some View {
         VStack(spacing: 0) {
             HStack {
-                if job.writable {
-                    Button("编辑…") { model.edit(job) }
-                        .buttonStyle(.glassProminent)
+                GlassEffectContainer(spacing: 8) {
+                    HStack(spacing: 8) {
+                        if job.writable {
+                            Button("编辑…") { model.edit(job) }
+                                .buttonStyle(.glassProminent)
+                        }
+                        Button("导出…") { model.export(job) }
+                            .buttonStyle(.glass)
+                    }
                 }
-                Button("导出…") { model.export(job) }
-                    .buttonStyle(.glass)
                 Spacer()
                 Text("Property List").font(.caption).foregroundStyle(.secondary)
             }.controlSize(.small).padding(12).background(.bar)
