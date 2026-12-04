@@ -9,5 +9,6 @@ let package = Package(
         .target(name: "LaunchDeckCore"),
         .executableTarget(name: "LaunchDeck", dependencies: ["LaunchDeckCore"]),
         .testTarget(name: "LaunchDeckCoreTests", dependencies: ["LaunchDeckCore"]),
+        .testTarget(name: "LaunchDeckLayoutTests", dependencies: ["LaunchDeck"]),
     ]
 )

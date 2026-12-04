@@ -88,19 +88,11 @@ struct ContentView: View {
 
     private var workspace: some View {
         VStack(spacing: 0) {
-            HStack {
-                Picker("任务状态", selection: $model.filter) {
-                    ForEach(StatusFilter.allCases) { Text($0.rawValue).tag($0) }
-                }
-                .pickerStyle(.segmented).frame(maxWidth: 340)
-                Spacer(minLength: 8)
-            }
-            .padding(10).background(.bar)
+            WorkspaceHeader(title: model.scopeTitle, count: model.visibleJobs.count, filter: $model.filter)
             Divider()
             taskTable
         }
-        .navigationTitle(model.scopeTitle)
-        .navigationSubtitle("\(model.visibleJobs.count) 个任务")
+        .navigationTitle("")
         .safeAreaInset(edge: .bottom, spacing: 0) { statusBar }
     }
 
@@ -133,6 +125,7 @@ struct ContentView: View {
                     Text(job.pidDescription).monospacedDigit().foregroundStyle(.secondary)
                 }.width(min: 58, ideal: 68, max: 90)
             }
+            .tableStyle(.inset(alternatesRowBackgrounds: true))
             .contextMenu(forSelectionType: Job.ID.self) { ids in
                 if let id = ids.first, let job = model.jobs.first(where: { $0.id == id }) {
                     ForEach(JobAction.allCases.filter { $0.isAvailable(for: job) }) { action in
@@ -171,7 +164,7 @@ struct ContentView: View {
                 }
                 if let updated = model.updated { Text(updated, style: .time).monospacedDigit().help("上次刷新时间") }
             }
-            .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 12).frame(height: 28)
+            .font(.caption).foregroundStyle(.secondary).padding(.horizontal, WorkspaceLayout.leading).frame(height: 28)
             .background(.bar)
         }
     }
