@@ -118,7 +118,7 @@ struct ContentView: View {
                 } actions: {
                     if model.scope == "user", model.filter == .all {
                         Button("新建任务…", action: model.newJob)
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(.glassProminent)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -239,6 +239,7 @@ struct ContentView: View {
                 Spacer()
                 Button("好") { model.showWarnings = false }
                     .keyboardShortcut(.defaultAction)
+                    .buttonStyle(.glassProminent)
             }
         }.padding(24).frame(width: 520, height: 360)
     }

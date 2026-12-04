@@ -79,8 +79,10 @@ struct JobInspector: View {
             Section("配置文件") {
                 Text(job.url.path).font(.callout).textSelection(.enabled)
                 Button("在 Finder 中显示", systemImage: "folder") { model.reveal(job) }
+                    .buttonStyle(.glass)
                 if job.writable {
                     Button("编辑配置…", systemImage: "square.and.pencil") { model.edit(job) }
+                        .buttonStyle(.glass)
                 }
             }
             if !job.standardOutPath.isEmpty || !job.standardErrorPath.isEmpty {
@@ -109,9 +111,10 @@ struct JobInspector: View {
             HStack {
                 if job.writable {
                     Button("编辑…") { model.edit(job) }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.glassProminent)
                 }
                 Button("导出…") { model.export(job) }
+                    .buttonStyle(.glass)
                 Spacer()
                 Text("Property List").font(.caption).foregroundStyle(.secondary)
             }.controlSize(.small).padding(12).background(.bar)
@@ -137,6 +140,7 @@ struct JobInspector: View {
                 } label: {
                     Image(systemName: "arrow.clockwise")
                 }
+                .buttonStyle(.glass)
                 .help("重新读取").disabled(loading)
             }.controlSize(.small).padding(12).background(.bar)
             Divider()
