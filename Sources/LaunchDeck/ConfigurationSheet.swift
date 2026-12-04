@@ -45,17 +45,14 @@ struct ConfigurationSheet: View {
                 .font(.caption).foregroundStyle(.secondary)
                 HStack {
                     Button("验证配置") { Task { await validate() } }
-                        .buttonStyle(.glass)
                         .disabled(working)
                     if working { ProgressView().controlSize(.small) }
                     Spacer()
                     Button("取消", action: cancel)
                         .keyboardShortcut(.cancelAction)
-                        .buttonStyle(.glass)
                         .disabled(working)
                     Button(draft.job == nil ? "创建任务" : "保存", action: { Task { await save() } })
                         .keyboardShortcut(.defaultAction)
-                        .buttonStyle(.glassProminent)
                         .disabled(working || source.isEmpty)
                 }
             }

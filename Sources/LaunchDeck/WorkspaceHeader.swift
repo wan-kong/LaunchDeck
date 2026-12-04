@@ -11,11 +11,12 @@ struct WorkspaceHeader: View {
     var body: some View {
         HStack {
             Spacer(minLength: 0)
-            GlassSegmentedControl(
-                label: "任务状态",
-                options: StatusFilter.allCases,
-                selection: $filter
-            ) { $0.rawValue }
+            Picker("任务状态", selection: $filter) {
+                ForEach(StatusFilter.allCases) { Text($0.rawValue).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .fixedSize()
             .workspaceAlignmentAnchor("workspace-filter-picker")
         }
         .frame(maxWidth: .infinity, alignment: .trailing)

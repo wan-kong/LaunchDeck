@@ -35,12 +35,11 @@ struct JobInspector: View {
                     if !job.writable { Image(systemName: "lock").foregroundStyle(.secondary).help("此任务为只读") }
                 }
                 StatusLabel(job: job).font(.callout)
-                GlassSegmentedControl(
-                    label: "详情",
-                    options: InspectorTab.allCases,
-                    selection: $tab,
-                    fillWidth: true
-                ) { $0.rawValue }
+                Picker("详情", selection: $tab) {
+                    ForEach(InspectorTab.allCases) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
             }.padding(16)
             Divider()
             switch tab {
@@ -79,16 +78,9 @@ struct JobInspector: View {
             }
             Section("配置文件") {
                 Text(job.url.path).font(.callout).textSelection(.enabled)
-                GlassEffectContainer(spacing: 8) {
-                    HStack(spacing: 8) {
-                        Button("在 Finder 中显示", systemImage: "folder") { model.reveal(job) }
-                            .buttonStyle(.glass)
-                        if job.writable {
-                            Button("编辑配置…", systemImage: "square.and.pencil") { model.edit(job) }
-                                .buttonStyle(.glassProminent)
-                        }
-                    }
-                    .controlSize(.small)
+                Button("在 Finder 中显示", systemImage: "folder") { model.reveal(job) }
+                if job.writable {
+                    Button("编辑配置…", systemImage: "square.and.pencil") { model.edit(job) }
                 }
             }
             if !job.standardOutPath.isEmpty || !job.standardErrorPath.isEmpty {
@@ -115,16 +107,11 @@ struct JobInspector: View {
     private var configuration: some View {
         VStack(spacing: 0) {
             HStack {
-                GlassEffectContainer(spacing: 8) {
-                    HStack(spacing: 8) {
-                        if job.writable {
-                            Button("编辑…") { model.edit(job) }
-                                .buttonStyle(.glassProminent)
-                        }
-                        Button("导出…") { model.export(job) }
-                            .buttonStyle(.glass)
-                    }
+                if job.writable {
+                    Button("编辑…") { model.edit(job) }
+                        .buttonStyle(.borderedProminent)
                 }
+                Button("导出…") { model.export(job) }
                 Spacer()
                 Text("Property List").font(.caption).foregroundStyle(.secondary)
             }.controlSize(.small).padding(12).background(.bar)
@@ -137,12 +124,12 @@ struct JobInspector: View {
         VStack(spacing: 0) {
             HStack {
                 if tab == .logs {
-                    GlassSegmentedControl(
-                        label: "日志类型",
-                        options: LogKind.allCases,
-                        selection: $logKind,
-                        size: .small
-                    ) { $0.title }
+                    Picker("日志类型", selection: $logKind) {
+                        ForEach(LogKind.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .fixedSize()
                 }
                 Spacer(minLength: 4)
                 Button {
@@ -150,7 +137,6 @@ struct JobInspector: View {
                 } label: {
                     Image(systemName: "arrow.clockwise")
                 }
-                .buttonStyle(.glass)
                 .help("重新读取").disabled(loading)
             }.controlSize(.small).padding(12).background(.bar)
             Divider()
