@@ -4,8 +4,14 @@ set -euo pipefail
 project_root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$project_root"
 
-swift build --configuration release -Xswiftc -warnings-as-errors
+sdk_version="$(xcrun --show-sdk-version)"
+swift build --configuration release -Xswiftc -warnings-as-errors \
+    -Xlinker -platform_version -Xlinker macos -Xlinker 14.0 -Xlinker "$sdk_version"
 binary_directory="$(swift build --configuration release --show-bin-path)"
+otool -l "$binary_directory/LaunchDeck" | grep -q "sdk $sdk_version" || {
+    echo "error: expected LaunchDeck to link against macOS SDK $sdk_version" >&2
+    exit 1
+}
 output="$project_root/build/swift"
 bundle="$output/LaunchDeck.app"
 mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources"

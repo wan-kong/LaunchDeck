@@ -62,5 +62,90 @@ import Testing
                 #expect(abs(frame.minX - firstColumnX) < 0.5, "\(identifier) must share the table's leading edge")
             }
         }
+        private struct SplitFixture: View {
+            @State var selection: String? = "user"
+            @State var showInspector: Bool
+            @State var search = ""
+
+            var body: some View {
+                NavigationSplitView {
+                    List(selection: $selection) {
+                        Text("用户任务").tag("user")
+                    }
+                    .listStyle(.sidebar)
+                    .navigationSplitViewColumnWidth(min: 180, ideal: 210, max: 280)
+                } detail: {
+                    VStack(spacing: 0) {
+                        WorkspaceHeader(title: "用户任务", count: 10, filter: .constant(.all))
+                        Divider()
+                        Table([Sample()]) {
+                            TableColumn("任务标识") { Text($0.label) }
+                        }.tableStyle(.inset(alternatesRowBackgrounds: true))
+                    }
+                    .navigationTitle("")
+                }
+                .navigationSplitViewStyle(.balanced)
+                .inspector(isPresented: $showInspector) {
+                    Text("检查器")
+                }
+                .searchable(text: $search, placement: .toolbar)
+                .toolbar {
+                    ToolbarItemGroup(placement: .primaryAction) {
+                        Button("启动") {}
+                    }
+                }
+            }
+        }
+
+        @Test(arguments: [false, true])
+        func sidebarDividerAlignsWithTitlebar(showInspector: Bool) throws {
+            NSApplication.shared.setActivationPolicy(.prohibited)
+            let controller = NSHostingController(rootView: SplitFixture(showInspector: showInspector))
+            let window = NSWindow(contentViewController: controller)
+            window.styleMask.insert(.fullSizeContentView)
+            window.setContentSize(NSSize(width: 1000, height: 600))
+            window.toolbarStyle = .unified
+            window.isReleasedWhenClosed = false
+            window.layoutIfNeeded()
+            RunLoop.current.run(until: Date().addingTimeInterval(0.15))
+            defer {
+                window.toolbar = nil
+                window.orderOut(nil)
+            }
+
+            let root = try #require(window.contentView?.superview)
+            func collect(_ view: NSView, matching name: String) -> [NSView] {
+                var results: [NSView] = []
+                if String(describing: type(of: view)) == name, !view.isHidden {
+                    results.append(view)
+                }
+                for subview in view.subviews {
+                    results.append(contentsOf: collect(subview, matching: name))
+                }
+                return results
+            }
+
+            let sidebarList = try #require(
+                collect(root, matching: "SwiftUIOutlineListView").first
+            )
+            let sidebarRightEdge = sidebarList.convert(sidebarList.bounds, to: nil).maxX
+
+            let detailTitlebarBackground = try #require(
+                collect(root, matching: "NSTitlebarBackgroundView")
+                    .filter { view in
+                        let frame = view.convert(view.bounds, to: nil)
+                        return frame.minX > 100 && frame.width > 100
+                    }
+                    .min {
+                        $0.convert($0.bounds, to: nil).minX < $1.convert($1.bounds, to: nil).minX
+                    }
+            )
+            let titlebarLeadingEdge = detailTitlebarBackground.convert(detailTitlebarBackground.bounds, to: nil).minX
+
+            #expect(
+                abs(titlebarLeadingEdge - sidebarRightEdge) < 0.5,
+                "Detail titlebar background (\(titlebarLeadingEdge)) must align with sidebar right edge (\(sidebarRightEdge))"
+            )
+        }
     }
 #endif
