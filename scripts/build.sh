@@ -6,7 +6,7 @@ cd "$project_root"
 
 sdk_version="$(xcrun --show-sdk-version)"
 swift build --configuration release -Xswiftc -warnings-as-errors \
-    -Xlinker -platform_version -Xlinker macos -Xlinker 14.0 -Xlinker "$sdk_version"
+    -Xlinker -platform_version -Xlinker macos -Xlinker 26.0 -Xlinker "$sdk_version"
 binary_directory="$(swift build --configuration release --show-bin-path)"
 otool -l "$binary_directory/LaunchDeck" | grep -q "sdk $sdk_version" || {
     echo "error: expected LaunchDeck to link against macOS SDK $sdk_version" >&2

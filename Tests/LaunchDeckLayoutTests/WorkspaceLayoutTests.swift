@@ -21,7 +21,7 @@ import Testing
             let frames: Frames
             var body: some View {
                 VStack(spacing: 0) {
-                    WorkspaceHeader(title: "用户任务", count: 10, filter: .constant(.all))
+                    WorkspaceHeader(filter: .constant(.all))
                     Divider()
                     Table([Sample()]) {
                         TableColumn("任务标识") { Text($0.label) }
@@ -57,10 +57,8 @@ import Testing
             let firstColumnX = cell.convert(cell.bounds, to: nil).minX
             #expect(abs(firstColumnX - WorkspaceLayout.leading) < 0.5)
 
-            for identifier in ["workspace-title", "workspace-count", "workspace-filter-label"] {
-                let frame = try #require(frames.values[identifier])
-                #expect(abs(frame.minX - firstColumnX) < 0.5, "\(identifier) must share the table's leading edge")
-            }
+            let frame = try #require(frames.values["workspace-filter-label"])
+            #expect(abs(frame.minX - firstColumnX) < 0.5, "workspace-filter-label must share the table's leading edge")
         }
         private struct SplitFixture: View {
             @State var selection: String? = "user"
@@ -76,13 +74,14 @@ import Testing
                     .navigationSplitViewColumnWidth(min: 180, ideal: 210, max: 280)
                 } detail: {
                     VStack(spacing: 0) {
-                        WorkspaceHeader(title: "用户任务", count: 10, filter: .constant(.all))
+                        WorkspaceHeader(filter: .constant(.all))
                         Divider()
                         Table([Sample()]) {
                             TableColumn("任务标识") { Text($0.label) }
                         }.tableStyle(.inset(alternatesRowBackgrounds: true))
                     }
-                    .navigationTitle("")
+                    .navigationTitle("用户任务")
+                    .navigationSubtitle("10 个任务")
                 }
                 .navigationSplitViewStyle(.balanced)
                 .inspector(isPresented: $showInspector) {
@@ -146,6 +145,13 @@ import Testing
                 abs(titlebarLeadingEdge - sidebarRightEdge) < 0.5,
                 "Detail titlebar background (\(titlebarLeadingEdge)) must align with sidebar right edge (\(sidebarRightEdge))"
             )
+
+            let toolbarTitle = try #require(collect(root, matching: "NSToolbarTitleView").first)
+            let toolbarTitleFrame = toolbarTitle.convert(toolbarTitle.bounds, to: nil)
+            #expect(
+                toolbarTitleFrame.minX >= sidebarRightEdge,
+                "Group title (\(toolbarTitleFrame.minX)) must sit on the left of the detail toolbar after sidebar (\(sidebarRightEdge))"
+            )
         }
         private struct EmptyWorkspaceFixture: View {
             let frames: Frames
@@ -153,7 +159,7 @@ import Testing
 
             var body: some View {
                 VStack(spacing: 0) {
-                    WorkspaceHeader(title: "用户任务", count: 0, filter: .constant(.all))
+                    WorkspaceHeader(filter: .constant(.all))
                     Divider()
                     if !search.isEmpty {
                         ContentUnavailableView.search(text: search)
@@ -204,9 +210,10 @@ import Testing
             RunLoop.current.run(until: Date().addingTimeInterval(0.05))
             defer { window.orderOut(nil) }
 
-            let titleFrame = try #require(frames.values["workspace-title"])
+            let filterFrame = try #require(frames.values["workspace-filter-label"])
             let statusBarFrame = try #require(frames.values["status-bar"])
-            #expect(titleFrame.minY < 30, "Header must stay pinned to top when empty (got y=\(titleFrame.minY))")
+            #expect(
+                filterFrame.minY < 30, "Filter header must stay pinned to top when empty (got y=\(filterFrame.minY))")
             #expect(
                 abs(statusBarFrame.maxY - height) < 1.0,
                 "Status bar must stay pinned to bottom when empty (got maxY=\(statusBarFrame.maxY), height=\(height))"

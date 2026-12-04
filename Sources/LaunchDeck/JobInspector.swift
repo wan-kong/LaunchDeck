@@ -99,10 +99,10 @@ struct JobInspector: View {
             HStack {
                 if job.writable {
                     Button("编辑…") { model.edit(job) }
-                        .modernProminentButtonStyle()
+                        .buttonStyle(.glassProminent)
                 }
                 Button("导出…") { model.export(job) }
-                    .modernButtonStyle()
+                    .buttonStyle(.glass)
                 Spacer()
                 Text("Property List").font(.caption).foregroundStyle(.secondary)
             }.controlSize(.small).padding(12).background(.bar)
@@ -126,7 +126,7 @@ struct JobInspector: View {
                 } label: {
                     Image(systemName: "arrow.clockwise")
                 }
-                .modernButtonStyle()
+                .buttonStyle(.glass)
                 .help("重新读取").disabled(loading)
             }.controlSize(.small).padding(12).background(.bar)
             Divider()

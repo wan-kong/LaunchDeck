@@ -1,5 +1,5 @@
 SDK_VERSION := $(shell xcrun --show-sdk-version)
-LINKER_FLAGS := -Xlinker -platform_version -Xlinker macos -Xlinker 14.0 -Xlinker $(SDK_VERSION)
+LINKER_FLAGS := -Xlinker -platform_version -Xlinker macos -Xlinker 26.0 -Xlinker $(SDK_VERSION)
 
 .PHONY: dev check build format
 dev:

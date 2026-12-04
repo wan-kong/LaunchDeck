@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "LaunchDeck",
-    platforms: [.macOS(.v14)],
+    platforms: [.macOS(.v26)],
     products: [.executable(name: "LaunchDeck", targets: ["LaunchDeck"])],
     targets: [
         .target(name: "LaunchDeckCore"),

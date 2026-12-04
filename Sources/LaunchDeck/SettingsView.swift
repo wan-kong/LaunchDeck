@@ -23,7 +23,7 @@ struct SettingsView: View {
                     let url = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library/LaunchAgents")
                     NSWorkspace.shared.open(url)
                 }
-                .modernButtonStyle()
+                .buttonStyle(.glass)
                 Text("仅用户任务可修改。系统和共享任务保持只读。").font(.caption).foregroundStyle(.secondary)
             }
         }

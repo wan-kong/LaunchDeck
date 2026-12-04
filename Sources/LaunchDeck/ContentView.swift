@@ -89,12 +89,13 @@ struct ContentView: View {
 
     private var workspace: some View {
         VStack(spacing: 0) {
-            WorkspaceHeader(title: model.scopeTitle, count: model.visibleJobs.count, filter: $model.filter)
+            WorkspaceHeader(filter: $model.filter)
             Divider()
             taskTable
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .navigationTitle("")
+        .navigationTitle(model.scopeTitle)
+        .navigationSubtitle("\(model.visibleJobs.count) 个任务")
         .safeAreaInset(edge: .bottom, spacing: 0) { statusBar }
     }
 
@@ -113,7 +114,7 @@ struct ContentView: View {
                 } actions: {
                     if model.scope == "user", model.filter == .all {
                         Button("新建任务…", action: model.newJob)
-                            .modernProminentButtonStyle()
+                            .buttonStyle(.glassProminent)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -207,9 +208,7 @@ struct ContentView: View {
                 Label("更多操作", systemImage: "ellipsis.circle")
             }.help("任务操作")
         }
-        if #available(macOS 26.0, *) {
-            ToolbarSpacer(.fixed)
-        }
+        ToolbarSpacer(.fixed)
         ToolbarItemGroup {
             Button {
                 Task { await model.refresh() }
@@ -236,7 +235,7 @@ struct ContentView: View {
                 Spacer()
                 Button("好") { model.showWarnings = false }
                     .keyboardShortcut(.defaultAction)
-                    .modernProminentButtonStyle()
+                    .buttonStyle(.glassProminent)
             }
         }.padding(24).frame(width: 520, height: 360)
     }
