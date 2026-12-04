@@ -57,8 +57,12 @@ import Testing
             let firstColumnX = cell.convert(cell.bounds, to: nil).minX
             #expect(abs(firstColumnX - WorkspaceLayout.leading) < 0.5)
 
-            let frame = try #require(frames.values["workspace-filter-label"])
-            #expect(abs(frame.minX - firstColumnX) < 0.5, "workspace-filter-label must share the table's leading edge")
+            let frame = try #require(frames.values["workspace-filter-picker"])
+            let expectedTrailing = width - WorkspaceLayout.leading
+            #expect(
+                abs(frame.maxX - expectedTrailing) < 0.5,
+                "workspace-filter-picker must align with the trailing edge (\(expectedTrailing), got \(frame.maxX))"
+            )
         }
         private struct SplitFixture: View {
             @State var selection: String? = "user"
@@ -228,7 +232,7 @@ import Testing
             RunLoop.current.run(until: Date().addingTimeInterval(0.05))
             defer { window.orderOut(nil) }
 
-            let filterFrame = try #require(frames.values["workspace-filter-label"])
+            let filterFrame = try #require(frames.values["workspace-filter-picker"])
             let statusBarFrame = try #require(frames.values["status-bar"])
             #expect(
                 filterFrame.minY < 30, "Filter header must stay pinned to top when empty (got y=\(filterFrame.minY))")

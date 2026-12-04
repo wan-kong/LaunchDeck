@@ -9,17 +9,17 @@ struct WorkspaceHeader: View {
     @Binding var filter: StatusFilter
 
     var body: some View {
-        HStack(spacing: 10) {
-            Text("任务状态").workspaceAlignmentAnchor("workspace-filter-label")
+        HStack {
+            Spacer(minLength: 0)
             Picker("任务状态", selection: $filter) {
                 ForEach(StatusFilter.allCases) { Text($0.rawValue).tag($0) }
             }
             .labelsHidden()
             .pickerStyle(.segmented)
             .frame(maxWidth: 340)
-            Spacer(minLength: 0)
+            .workspaceAlignmentAnchor("workspace-filter-picker")
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .trailing)
         .padding(.horizontal, WorkspaceLayout.leading)
         .padding(.vertical, 10)
         .background(.bar)
