@@ -86,6 +86,7 @@ import Testing
                 .navigationSplitViewStyle(.balanced)
                 .inspector(isPresented: $showInspector) {
                     Text("检查器")
+                        .inspectorColumnWidth(min: 300, ideal: 380, max: 1200)
                 }
                 .searchable(text: $search, placement: .toolbar)
                 .toolbar {
@@ -152,6 +153,23 @@ import Testing
                 toolbarTitleFrame.minX >= sidebarRightEdge,
                 "Group title (\(toolbarTitleFrame.minX)) must sit on the left of the detail toolbar after sidebar (\(sidebarRightEdge))"
             )
+
+            if showInspector {
+                func findSplitViews(_ view: NSView) -> [NSSplitView] {
+                    var results: [NSSplitView] = []
+                    if let splitView = view as? NSSplitView { results.append(splitView) }
+                    for subview in view.subviews { results.append(contentsOf: findSplitViews(subview)) }
+                    return results
+                }
+                let inspectorItem = try #require(
+                    findSplitViews(root)
+                        .compactMap { $0.delegate as? NSSplitViewController }
+                        .flatMap(\.splitViewItems)
+                        .first { $0.behavior == .inspector }
+                )
+                #expect(inspectorItem.minimumThickness == 300)
+                #expect(inspectorItem.maximumThickness >= 1200)
+            }
         }
         private struct EmptyWorkspaceFixture: View {
             let frames: Frames

@@ -12,17 +12,20 @@ struct ContentView: View {
                 .navigationSplitViewColumnWidth(min: 180, ideal: 210, max: 280)
         } detail: {
             workspace
+                .navigationSplitViewColumnWidth(min: 340, ideal: 600)
         }
         .navigationSplitViewStyle(.balanced)
         .inspector(isPresented: $model.showInspector) {
-            if let job = model.selectedJob {
-                JobInspector(model: model, job: job).id(job.id)
-            } else {
-                ContentUnavailableView("未选择任务", systemImage: "info.circle", description: Text("从列表中选择一个任务以查看详情。"))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            Group {
+                if let job = model.selectedJob {
+                    JobInspector(model: model, job: job).id(job.id)
+                } else {
+                    ContentUnavailableView("未选择任务", systemImage: "info.circle", description: Text("从列表中选择一个任务以查看详情。"))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
             }
+            .inspectorColumnWidth(min: 300, ideal: 380, max: 1200)
         }
-        .inspectorColumnWidth(min: 300, ideal: 360, max: 520)
         .searchable(text: $model.search, placement: .toolbar, prompt: "搜索任务")
         .toolbar { toolbar }
         .sheet(item: $model.editor) { draft in ConfigurationSheet(model: model, draft: draft) }
