@@ -147,5 +147,70 @@ import Testing
                 "Detail titlebar background (\(titlebarLeadingEdge)) must align with sidebar right edge (\(sidebarRightEdge))"
             )
         }
+        private struct EmptyWorkspaceFixture: View {
+            let frames: Frames
+            let search: String
+
+            var body: some View {
+                VStack(spacing: 0) {
+                    WorkspaceHeader(title: "用户任务", count: 0, filter: .constant(.all))
+                    Divider()
+                    if !search.isEmpty {
+                        ContentUnavailableView.search(text: search)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    } else {
+                        ContentUnavailableView {
+                            Label("没有任务", systemImage: "tray")
+                        } description: {
+                            Text("此来源尚无 plist 任务。")
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    VStack(spacing: 0) {
+                        Divider()
+                        HStack {
+                            Text("0 个任务")
+                            Spacer()
+                        }
+                        .font(.caption)
+                        .padding(.horizontal, WorkspaceLayout.leading)
+                        .frame(height: 28)
+                        .background(.bar)
+                    }
+                    .anchorPreference(key: WorkspaceAlignmentKey.self, value: .bounds) { ["status-bar": $0] }
+                }
+                .overlayPreferenceValue(WorkspaceAlignmentKey.self) { anchors in
+                    GeometryReader { geometry in
+                        let _ = frames.record(anchors.mapValues { geometry[$0] })
+                        Color.clear.allowsHitTesting(false)
+                    }
+                }
+            }
+        }
+
+        @Test(arguments: ["asds", ""])
+        func emptyWorkspacePinsHeaderToTopAndStatusBarToBottom(search: String) throws {
+            NSApplication.shared.setActivationPolicy(.prohibited)
+            let frames = Frames()
+            let controller = NSHostingController(rootView: EmptyWorkspaceFixture(frames: frames, search: search))
+            let window = NSWindow(contentViewController: controller)
+            let height: Double = 600
+            window.setContentSize(NSSize(width: 800, height: height))
+            let root = try #require(window.contentView)
+            root.layoutSubtreeIfNeeded()
+            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+            defer { window.orderOut(nil) }
+
+            let titleFrame = try #require(frames.values["workspace-title"])
+            let statusBarFrame = try #require(frames.values["status-bar"])
+            #expect(titleFrame.minY < 30, "Header must stay pinned to top when empty (got y=\(titleFrame.minY))")
+            #expect(
+                abs(statusBarFrame.maxY - height) < 1.0,
+                "Status bar must stay pinned to bottom when empty (got maxY=\(statusBarFrame.maxY), height=\(height))"
+            )
+        }
     }
 #endif

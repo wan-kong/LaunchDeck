@@ -21,6 +21,7 @@ struct LaunchDeckApp: App {
         }
         .defaultSize(width: 1180, height: 740)
         .windowResizability(.contentMinSize)
+        .windowToolbarStyle(.unified)
         .commands {
             SaveConfigurationCommands()
             CommandGroup(replacing: .newItem) {

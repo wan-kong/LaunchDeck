@@ -97,11 +97,15 @@ struct JobInspector: View {
     private var configuration: some View {
         VStack(spacing: 0) {
             HStack {
-                if job.writable { Button("编辑…") { model.edit(job) } }
+                if job.writable {
+                    Button("编辑…") { model.edit(job) }
+                        .modernProminentButtonStyle()
+                }
                 Button("导出…") { model.export(job) }
+                    .modernButtonStyle()
                 Spacer()
                 Text("Property List").font(.caption).foregroundStyle(.secondary)
-            }.controlSize(.small).padding(12)
+            }.controlSize(.small).padding(12).background(.bar)
             Divider()
             NativeTextEditor(text: .constant(job.xml), editable: false).accessibilityLabel("任务配置")
         }
@@ -122,8 +126,9 @@ struct JobInspector: View {
                 } label: {
                     Image(systemName: "arrow.clockwise")
                 }
+                .modernButtonStyle()
                 .help("重新读取").disabled(loading)
-            }.controlSize(.small).padding(12)
+            }.controlSize(.small).padding(12).background(.bar)
             Divider()
             if loading {
                 ProgressView("正在读取…").frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -133,6 +138,7 @@ struct JobInspector: View {
                 } description: {
                     Text(detailError).textSelection(.enabled)
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 NativeTextEditor(text: .constant(detail.isEmpty ? "暂无输出" : detail), editable: false)
                     .accessibilityLabel(tab == .logs ? "日志内容" : "launchctl 诊断")
@@ -140,7 +146,7 @@ struct JobInspector: View {
             if tab == .logs {
                 Divider()
                 Text("仅显示文件末尾 64 KiB").font(.caption).foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading).padding(8)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(8).background(.bar)
             }
         }
     }

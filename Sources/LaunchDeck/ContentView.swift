@@ -19,6 +19,7 @@ struct ContentView: View {
                 JobInspector(model: model, job: job).id(job.id)
             } else {
                 ContentUnavailableView("未选择任务", systemImage: "info.circle", description: Text("从列表中选择一个任务以查看详情。"))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .inspectorColumnWidth(min: 300, ideal: 360, max: 520)
@@ -92,6 +93,7 @@ struct ContentView: View {
             Divider()
             taskTable
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .navigationTitle("")
         .safeAreaInset(edge: .bottom, spacing: 0) { statusBar }
     }
@@ -102,6 +104,7 @@ struct ContentView: View {
         } else if model.visibleJobs.isEmpty {
             if !model.search.isEmpty {
                 ContentUnavailableView.search(text: model.search)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ContentUnavailableView {
                     Label("没有任务", systemImage: "tray")
@@ -110,8 +113,10 @@ struct ContentView: View {
                 } actions: {
                     if model.scope == "user", model.filter == .all {
                         Button("新建任务…", action: model.newJob)
+                            .modernProminentButtonStyle()
                     }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         } else {
             Table(model.visibleJobs, selection: $model.selection, sortOrder: $model.sortOrder) {
@@ -202,6 +207,9 @@ struct ContentView: View {
                 Label("更多操作", systemImage: "ellipsis.circle")
             }.help("任务操作")
         }
+        if #available(macOS 26.0, *) {
+            ToolbarSpacer(.fixed)
+        }
         ToolbarItemGroup {
             Button {
                 Task { await model.refresh() }
@@ -226,7 +234,9 @@ struct ContentView: View {
             }
             HStack {
                 Spacer()
-                Button("好") { model.showWarnings = false }.keyboardShortcut(.defaultAction)
+                Button("好") { model.showWarnings = false }
+                    .keyboardShortcut(.defaultAction)
+                    .modernProminentButtonStyle()
             }
         }.padding(24).frame(width: 520, height: 360)
     }

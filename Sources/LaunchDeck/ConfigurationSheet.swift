@@ -22,7 +22,10 @@ struct ConfigurationSheet: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(draft.title).font(.headline)
                 Text(draft.job?.label ?? "创建一个用户 LaunchAgent").foregroundStyle(.secondary).textSelection(.enabled)
-            }.padding(20)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(20)
+            .background(.bar)
             Divider()
             NativeTextEditor(text: $source, editable: !working).accessibilityLabel("plist 配置编辑器")
                 .frame(minHeight: 300)
@@ -41,14 +44,23 @@ struct ConfigurationSheet: View {
                 )
                 .font(.caption).foregroundStyle(.secondary)
                 HStack {
-                    Button("验证配置") { Task { await validate() } }.disabled(working)
+                    Button("验证配置") { Task { await validate() } }
+                        .modernButtonStyle()
+                        .disabled(working)
                     if working { ProgressView().controlSize(.small) }
                     Spacer()
-                    Button("取消", action: cancel).keyboardShortcut(.cancelAction).disabled(working)
+                    Button("取消", action: cancel)
+                        .keyboardShortcut(.cancelAction)
+                        .modernButtonStyle()
+                        .disabled(working)
                     Button(draft.job == nil ? "创建任务" : "保存", action: { Task { await save() } })
-                        .keyboardShortcut(.defaultAction).disabled(working || source.isEmpty)
+                        .keyboardShortcut(.defaultAction)
+                        .modernProminentButtonStyle()
+                        .disabled(working || source.isEmpty)
                 }
-            }.padding(16)
+            }
+            .padding(16)
+            .background(.bar)
         }
         .frame(minWidth: 680, idealWidth: 780, minHeight: 520, idealHeight: 600)
         .interactiveDismissDisabled(source != draft.source || working)
