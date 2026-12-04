@@ -9,11 +9,18 @@ private enum InspectorTab: String, CaseIterable, Identifiable {
     var id: Self { self }
 }
 
+private enum LogKind: Int, CaseIterable, Identifiable {
+    case standardOut = 0
+    case standardError = 1
+    var id: Self { self }
+    var title: String { self == .standardOut ? "标准输出" : "标准错误" }
+}
+
 struct JobInspector: View {
     @Bindable var model: AppModel
     let job: Job
     @State private var tab = InspectorTab.overview
-    @State private var logKind = 0
+    @State private var logKind = LogKind.standardOut
     @State private var detail = ""
     @State private var loading = false
     @State private var detailError: String?
@@ -28,9 +35,12 @@ struct JobInspector: View {
                     if !job.writable { Image(systemName: "lock").foregroundStyle(.secondary).help("此任务为只读") }
                 }
                 StatusLabel(job: job).font(.callout)
-                Picker("详情", selection: $tab) {
-                    ForEach(InspectorTab.allCases) { Text($0.rawValue).tag($0) }
-                }.pickerStyle(.segmented).labelsHidden()
+                GlassSegmentedControl(
+                    label: "详情",
+                    options: InspectorTab.allCases,
+                    selection: $tab,
+                    fillWidth: true
+                ) { $0.rawValue }
             }.padding(16)
             Divider()
             switch tab {
@@ -116,10 +126,12 @@ struct JobInspector: View {
         VStack(spacing: 0) {
             HStack {
                 if tab == .logs {
-                    Picker("日志类型", selection: $logKind) {
-                        Text("标准输出").tag(0)
-                        Text("标准错误").tag(1)
-                    }.pickerStyle(.segmented).labelsHidden()
+                    GlassSegmentedControl(
+                        label: "日志类型",
+                        options: LogKind.allCases,
+                        selection: $logKind,
+                        size: .small
+                    ) { $0.title }
                 }
                 Spacer(minLength: 4)
                 Button {
@@ -160,7 +172,7 @@ struct JobInspector: View {
             let result: String
             if tab == .logs {
                 result = try await model.service.readLog(
-                    path: logKind == 0 ? job.standardOutPath : job.standardErrorPath)
+                    path: logKind == .standardOut ? job.standardOutPath : job.standardErrorPath)
             } else {
                 result = try await model.service.inspect(job)
             }
