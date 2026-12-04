@@ -23,7 +23,7 @@ struct JobInspector: View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .top) {
-                    Text(job.label).font(.headline).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                    Text(job.label).font(.headline).textSelection(.enabled).lineLimit(2)
                     Spacer(minLength: 4)
                     if !job.writable { Image(systemName: "lock").foregroundStyle(.secondary).help("此任务为只读") }
                 }
@@ -39,6 +39,7 @@ struct JobInspector: View {
             case .logs, .diagnostics: diagnosticContent
             }
         }
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
         .task(id: "\(tab)-\(logKind)-\(reload)-\(model.updated?.timeIntervalSince1970 ?? 0)") {
             await readDetail()
         }

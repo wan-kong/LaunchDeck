@@ -16,7 +16,7 @@ struct WorkspaceHeader: View {
             }
             .labelsHidden()
             .pickerStyle(.segmented)
-            .frame(maxWidth: 340)
+            .frame(minWidth: 0, maxWidth: 340)
             .workspaceAlignmentAnchor("workspace-filter-picker")
         }
         .frame(maxWidth: .infinity, alignment: .trailing)

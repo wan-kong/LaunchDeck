@@ -12,7 +12,7 @@ struct ContentView: View {
                 .navigationSplitViewColumnWidth(min: 180, ideal: 210, max: 280)
         } detail: {
             workspace
-                .navigationSplitViewColumnWidth(min: 340, ideal: 600)
+                .navigationSplitViewColumnWidth(min: 420, ideal: 600)
         }
         .navigationSplitViewStyle(.balanced)
         .inspector(isPresented: $model.showInspector) {
@@ -21,10 +21,11 @@ struct ContentView: View {
                     JobInspector(model: model, job: job).id(job.id)
                 } else {
                     ContentUnavailableView("未选择任务", systemImage: "info.circle", description: Text("从列表中选择一个任务以查看详情。"))
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                 }
             }
-            .inspectorColumnWidth(min: 300, ideal: 380, max: 1200)
+            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+            .inspectorColumnWidth(min: 300, ideal: 380, max: 900)
         }
         .searchable(text: $model.search, placement: .toolbar, prompt: "搜索任务")
         .toolbar { toolbar }
@@ -96,7 +97,7 @@ struct ContentView: View {
             Divider()
             taskTable
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
         .navigationTitle(model.scopeTitle)
         .navigationSubtitle("\(model.visibleJobs.count) 个任务")
         .safeAreaInset(edge: .bottom, spacing: 0) { statusBar }

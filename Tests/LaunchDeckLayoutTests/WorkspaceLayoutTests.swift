@@ -86,11 +86,13 @@ import Testing
                     }
                     .navigationTitle("用户任务")
                     .navigationSubtitle("10 个任务")
+                    .navigationSplitViewColumnWidth(min: 420, ideal: 600)
                 }
                 .navigationSplitViewStyle(.balanced)
                 .inspector(isPresented: $showInspector) {
                     Text("检查器")
-                        .inspectorColumnWidth(min: 300, ideal: 380, max: 1200)
+                        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+                        .inspectorColumnWidth(min: 300, ideal: 380, max: 900)
                 }
                 .searchable(text: $search, placement: .toolbar)
                 .toolbar {
@@ -172,7 +174,20 @@ import Testing
                         .first { $0.behavior == .inspector }
                 )
                 #expect(inspectorItem.minimumThickness == 300)
-                #expect(inspectorItem.maximumThickness >= 1200)
+                #expect(inspectorItem.maximumThickness == 900)
+
+                // Sweep the inspector divider across its full range to ensure no display-cycle constraint loop.
+                if let inspectorSplitView = findSplitViews(root).first(where: {
+                    ($0.delegate as? NSSplitViewController)?.splitViewItems.contains(where: {
+                        $0.behavior == .inspector
+                    })
+                        == true
+                }) {
+                    for width in stride(from: 300.0, through: 900.0, by: 60.0) {
+                        inspectorSplitView.setPosition(1000.0 - width, ofDividerAt: 0)
+                        window.layoutIfNeeded()
+                    }
+                }
             }
         }
         private struct EmptyWorkspaceFixture: View {
